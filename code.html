@@ -1,0 +1,758 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CORVEX - Cognitive Operational Response & Virtual Expert</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Orbitron', monospace;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            color: #00d4ff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(0, 212, 255, 0.1) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .matrix-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(90deg, rgba(0, 212, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(rgba(0, 212, 255, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: matrix-move 20s linear infinite;
+        }
+
+        @keyframes matrix-move {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+        }
+
+        .logo-title {
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 900;
+            background: linear-gradient(45deg, #00d4ff, #ff6b35, #f7931e);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 3s ease-in-out infinite;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+        }
+
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .subtitle {
+            font-size: clamp(0.8rem, 2vw, 1.2rem);
+            margin-top: 10px;
+            opacity: 0.8;
+            letter-spacing: 2px;
+        }
+
+        .iron-man-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 40px 0;
+            position: relative;
+        }
+
+        .iron-man-figure {
+            width: 300px;
+            height: 400px;
+            background: linear-gradient(45deg, #ff0000, #ffd700, #ff4500);
+            border-radius: 50px 50px 20px 20px;
+            position: relative;
+            box-shadow: 
+                0 0 50px rgba(255, 0, 0, 0.5),
+                inset 0 0 30px rgba(255, 215, 0, 0.3);
+            animation: iron-man-glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes iron-man-glow {
+            0% { 
+                box-shadow: 
+                    0 0 30px rgba(255, 0, 0, 0.5),
+                    inset 0 0 20px rgba(255, 215, 0, 0.3);
+            }
+            100% { 
+                box-shadow: 
+                    0 0 60px rgba(255, 0, 0, 0.8),
+                    inset 0 0 40px rgba(255, 215, 0, 0.5);
+            }
+        }
+
+        .helmet {
+            width: 200px;
+            height: 220px;
+            background: linear-gradient(145deg, #cc0000, #ff3333);
+            border-radius: 100px 100px 50px 50px;
+            margin: 20px auto;
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .eyes {
+            display: flex;
+            justify-content: space-between;
+            padding: 80px 40px 0;
+        }
+
+        .eye {
+            width: 30px;
+            height: 40px;
+            background: #00ffff;
+            border-radius: 15px;
+            box-shadow: 0 0 20px #00ffff;
+            animation: eye-blink 3s ease-in-out infinite;
+        }
+
+        @keyframes eye-blink {
+            0%, 90%, 100% { opacity: 1; transform: scaleY(1); }
+            95% { opacity: 0.7; transform: scaleY(0.1); }
+        }
+
+        .mouth-area {
+            width: 60px;
+            height: 20px;
+            background: #00ffff;
+            border-radius: 10px;
+            margin: 20px auto;
+            box-shadow: 0 0 15px #00ffff;
+            animation: mouth-talk 0.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes mouth-talk {
+            0% { transform: scaleX(1); opacity: 0.8; }
+            100% { transform: scaleX(1.2); opacity: 1; }
+        }
+
+        .chest-reactor {
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #00ffff, #0088cc);
+            border-radius: 50%;
+            margin: 40px auto;
+            box-shadow: 
+                0 0 30px #00ffff,
+                inset 0 0 20px rgba(255, 255, 255, 0.3);
+            animation: reactor-pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes reactor-pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .control-panel {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #00d4ff;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 40px 0;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.3);
+        }
+
+        .voice-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #00d4ff, #0088cc);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+            min-width: 120px;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.5);
+        }
+
+        .control-btn:active {
+            transform: translateY(0);
+        }
+
+        .control-btn.listening {
+            background: linear-gradient(45deg, #ff4500, #ff6b35);
+            animation: pulse-red 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse-red {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .status-display {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 15px;
+            border: 1px solid #00d4ff;
+            margin-bottom: 20px;
+        }
+
+        .status-text {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .command-history {
+            max-height: 200px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .command-item {
+            padding: 10px;
+            border-left: 3px solid #00d4ff;
+            margin-bottom: 10px;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 5px;
+        }
+
+        .quick-commands {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .quick-cmd {
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.2), rgba(0, 212, 255, 0.2));
+            border: 1px solid #00d4ff;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .quick-cmd:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .visual-output {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            border: 1px solid #00d4ff;
+        }
+
+        .output-media {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .media-placeholder {
+            width: 100%;
+            max-width: 600px;
+            height: 300px;
+            background: linear-gradient(45deg, rgba(0, 212, 255, 0.1), rgba(255, 107, 53, 0.1));
+            border: 2px dashed #00d4ff;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-size: 1.2rem;
+            color: #00d4ff;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .iron-man-figure {
+                width: 200px;
+                height: 280px;
+            }
+            
+            .helmet {
+                width: 140px;
+                height: 160px;
+            }
+            
+            .control-panel {
+                padding: 20px;
+            }
+            
+            .voice-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .control-btn {
+                width: 80%;
+                max-width: 300px;
+            }
+        }
+
+        .wave-animation {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 20px;
+            background: linear-gradient(90deg, transparent, #00d4ff, transparent);
+            border-radius: 10px;
+            animation: wave-move 2s ease-in-out infinite;
+        }
+
+        @keyframes wave-move {
+            0%, 100% { width: 50px; opacity: 0.5; }
+            50% { width: 150px; opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="matrix-bg"></div>
+    
+    <div class="container">
+        <header class="header">
+            <h1 class="logo-title">CORVEX</h1>
+            <p class="subtitle">Cognitive Operational Response & Virtual Expert</p>
+        </header>
+
+        <div class="iron-man-container">
+            <div class="iron-man-figure">
+                <div class="helmet">
+                    <div class="eyes">
+                        <div class="eye"></div>
+                        <div class="eye"></div>
+                    </div>
+                    <div class="mouth-area" id="mouthArea"></div>
+                </div>
+                <div class="chest-reactor"></div>
+                <div class="wave-animation" id="waveAnimation" style="display: none;"></div>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <div class="status-display">
+                <div class="status-text" id="statusText">Ready to assist. Say "Hello CORVEX" to begin.</div>
+            </div>
+
+            <div class="voice-controls">
+                <button class="control-btn" id="listenBtn">Start Listening</button>
+                <button class="control-btn" id="stopBtn">Stop</button>
+                <button class="control-btn" id="clearBtn">Clear History</button>
+            </div>
+
+            <div class="quick-commands">
+                <div class="quick-cmd" onclick="executeQuickCommand('open youtube')">
+                    <strong>Open YouTube</strong><br>
+                    <small>Launch YouTube</small>
+                </div>
+                <div class="quick-cmd" onclick="executeQuickCommand('open instagram')">
+                    <strong>Open Instagram</strong><br>
+                    <small>Launch Instagram</small>
+                </div>
+                <div class="quick-cmd" onclick="executeQuickCommand('what time is it')">
+                    <strong>Current Time</strong><br>
+                    <small>Get current time</small>
+                </div>
+                <div class="quick-cmd" onclick="executeQuickCommand('open google')">
+                    <strong>Open Google</strong><br>
+                    <small>Launch Google</small>
+                </div>
+                <div class="quick-cmd" onclick="executeQuickCommand('weather today')">
+                    <strong>Weather</strong><br>
+                    <small>Get weather info</small>
+                </div>
+                <div class="quick-cmd" onclick="executeQuickCommand('tell me a joke')">
+                    <strong>Tell Joke</strong><br>
+                    <small>Get a funny joke</small>
+                </div>
+            </div>
+
+            <div class="command-history" id="commandHistory">
+                <div class="command-item">
+                    <strong>System:</strong> CORVEX AI Assistant initialized and ready for voice commands.
+                </div>
+            </div>
+
+            <div class="visual-output">
+                <h3 style="text-align: center; margin-bottom: 15px;">Visual Output</h3>
+                <div class="output-media">
+                    <div class="media-placeholder" id="mediaOutput">
+                        Visual content will appear here
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class CorvexAI {
+            constructor() {
+                this.recognition = null;
+                this.synthesis = window.speechSynthesis;
+                this.isListening = false;
+                this.commandHistory = [];
+                
+                this.initSpeechRecognition();
+                this.initEventListeners();
+                this.speak("CORVEX AI Assistant is now online and ready for your commands.");
+            }
+
+            initSpeechRecognition() {
+                if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    this.recognition = new SpeechRecognition();
+                    
+                    this.recognition.continuous = true;
+                    this.recognition.interimResults = true;
+                    this.recognition.lang = 'en-US';
+
+                    this.recognition.onstart = () => {
+                        this.isListening = true;
+                        this.updateStatus("Listening for commands...");
+                        this.setListeningState(true);
+                    };
+
+                    this.recognition.onresult = (event) => {
+                        let finalTranscript = '';
+                        
+                        for (let i = event.resultIndex; i < event.results.length; i++) {
+                            if (event.results[i].isFinal) {
+                                finalTranscript += event.results[i][0].transcript;
+                            }
+                        }
+
+                        if (finalTranscript) {
+                            this.processCommand(finalTranscript.trim());
+                        }
+                    };
+
+                    this.recognition.onerror = (event) => {
+                        console.error('Speech recognition error:', event.error);
+                        this.updateStatus("Error in speech recognition. Please try again.");
+                        this.setListeningState(false);
+                    };
+
+                    this.recognition.onend = () => {
+                        this.isListening = false;
+                        this.setListeningState(false);
+                        if (document.getElementById('listenBtn').textContent !== 'Start Listening') {
+                            this.updateStatus("Ready for next command.");
+                        }
+                    };
+                } else {
+                    this.updateStatus("Speech recognition not supported in this browser.");
+                }
+            }
+
+            initEventListeners() {
+                document.getElementById('listenBtn').addEventListener('click', () => {
+                    this.toggleListening();
+                });
+
+                document.getElementById('stopBtn').addEventListener('click', () => {
+                    this.stopListening();
+                });
+
+                document.getElementById('clearBtn').addEventListener('click', () => {
+                    this.clearHistory();
+                });
+            }
+
+            toggleListening() {
+                if (this.isListening) {
+                    this.stopListening();
+                } else {
+                    this.startListening();
+                }
+            }
+
+            startListening() {
+                if (this.recognition) {
+                    this.recognition.start();
+                    this.updateStatus("Listening for your command...");
+                }
+            }
+
+            stopListening() {
+                if (this.recognition && this.isListening) {
+                    this.recognition.stop();
+                    this.updateStatus("Stopped listening.");
+                }
+                this.setListeningState(false);
+            }
+
+            setListeningState(listening) {
+                const listenBtn = document.getElementById('listenBtn');
+                const waveAnimation = document.getElementById('waveAnimation');
+                const mouthArea = document.getElementById('mouthArea');
+                
+                if (listening) {
+                    listenBtn.textContent = 'Listening...';
+                    listenBtn.classList.add('listening');
+                    waveAnimation.style.display = 'block';
+                    mouthArea.style.animation = 'mouth-talk 0.5s ease-in-out infinite alternate';
+                } else {
+                    listenBtn.textContent = 'Start Listening';
+                    listenBtn.classList.remove('listening');
+                    waveAnimation.style.display = 'none';
+                    mouthArea.style.animation = '';
+                }
+            }
+
+            processCommand(command) {
+                const lowerCommand = command.toLowerCase();
+                this.addToHistory(`You: ${command}`);
+                
+                let response = '';
+                let action = null;
+
+                // Command processing logic
+                if (lowerCommand.includes('hello corvex') || lowerCommand.includes('hi corvex')) {
+                    response = "Hello! I'm CORVEX, your AI assistant. How can I help you today?";
+                } else if (lowerCommand.includes('open youtube')) {
+                    response = "Opening YouTube for you.";
+                    action = () => window.open('https://www.youtube.com', '_blank');
+                } else if (lowerCommand.includes('open instagram')) {
+                    response = "Opening Instagram for you.";
+                    action = () => window.open('https://www.instagram.com', '_blank');
+                } else if (lowerCommand.includes('open google')) {
+                    response = "Opening Google for you.";
+                    action = () => window.open('https://www.google.com', '_blank');
+                } else if (lowerCommand.includes('open facebook')) {
+                    response = "Opening Facebook for you.";
+                    action = () => window.open('https://www.facebook.com', '_blank');
+                } else if (lowerCommand.includes('open twitter') || lowerCommand.includes('open x')) {
+                    response = "Opening Twitter for you.";
+                    action = () => window.open('https://www.twitter.com', '_blank');
+                } else if (lowerCommand.includes('open linkedin')) {
+                    response = "Opening LinkedIn for you.";
+                    action = () => window.open('https://www.linkedin.com', '_blank');
+                } else if (lowerCommand.includes('what time is it') || lowerCommand.includes('current time')) {
+                    const now = new Date();
+                    const time = now.toLocaleTimeString();
+                    response = `The current time is ${time}.`;
+                } else if (lowerCommand.includes('what date is it') || lowerCommand.includes('today\'s date')) {
+                    const today = new Date();
+                    const date = today.toLocaleDateString();
+                    response = `Today's date is ${date}.`;
+                } else if (lowerCommand.includes('weather')) {
+                    response = "I would need access to weather services to provide current weather information. Please check your local weather app or website.";
+                    this.displayVisualContent('weather');
+                } else if (lowerCommand.includes('tell me a joke') || lowerCommand.includes('joke')) {
+                    const jokes = [
+                        "Why don't scientists trust atoms? Because they make up everything!",
+                        "I told my wife she was drawing her eyebrows too high. She looked surprised.",
+                        "Why don't eggs tell jokes? They'd crack each other up!",
+                        "What do you call a fake noodle? An impasta!",
+                        "Why did the scarecrow win an award? He was outstanding in his field!"
+                    ];
+                    response = jokes[Math.floor(Math.random() * jokes.length)];
+                } else if (lowerCommand.includes('search for') || lowerCommand.includes('google')) {
+                    const searchTerm = lowerCommand.replace(/search for|google/g, '').trim();
+                    if (searchTerm) {
+                        response = `Searching Google for ${searchTerm}.`;
+                        action = () => window.open(`https://www.google.com/search?q=${encodeURIComponent(searchTerm)}`, '_blank');
+                    } else {
+                        response = "What would you like me to search for?";
+                    }
+                } else if (lowerCommand.includes('play music') || lowerCommand.includes('open spotify')) {
+                    response = "Opening Spotify for music.";
+                    action = () => window.open('https://open.spotify.com', '_blank');
+                } else if (lowerCommand.includes('open netflix')) {
+                    response = "Opening Netflix for you.";
+                    action = () => window.open('https://www.netflix.com', '_blank');
+                } else if (lowerCommand.includes('calculate') || lowerCommand.includes('math')) {
+                    response = "I can help with basic calculations. What would you like me to calculate?";
+                } else if (lowerCommand.includes('help') || lowerCommand.includes('what can you do')) {
+                    response = "I can help you open websites like YouTube, Instagram, Google, and more. I can tell you the time, date, jokes, and perform web searches. Just speak naturally to me!";
+                } else if (lowerCommand.includes('goodbye') || lowerCommand.includes('bye')) {
+                    response = "Goodbye! I'll be here whenever you need assistance.";
+                } else {
+                    response = "I heard you say: " + command + ". I'm still learning this command. Try asking me to open websites, tell the time, or tell a joke.";
+                }
+
+                this.addToHistory(`CORVEX: ${response}`);
+                this.speak(response);
+                
+                if (action) {
+                    setTimeout(action, 1000);
+                }
+            }
+
+            speak(text) {
+                if (this.synthesis) {
+                    // Cancel any ongoing speech
+                    this.synthesis.cancel();
+                    
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.rate = 0.9;
+                    utterance.pitch = 1.1;
+                    utterance.volume = 0.8;
+                    
+                    // Try to use a more robotic voice if available
+                    const voices = this.synthesis.getVoices();
+                    const roboticVoice = voices.find(voice => 
+                        voice.name.includes('Google') || 
+                        voice.name.includes('Microsoft') ||
+                        voice.name.includes('Alex') ||
+                        voice.name.includes('Daniel')
+                    );
+                    
+                    if (roboticVoice) {
+                        utterance.voice = roboticVoice;
+                    }
+
+                    utterance.onstart = () => {
+                        this.setMouthAnimation(true);
+                    };
+
+                    utterance.onend = () => {
+                        this.setMouthAnimation(false);
+                    };
+
+                    this.synthesis.speak(utterance);
+                }
+            }
+
+            setMouthAnimation(speaking) {
+                const mouthArea = document.getElementById('mouthArea');
+                if (speaking) {
+                    mouthArea.style.animation = 'mouth-talk 0.3s ease-in-out infinite alternate';
+                } else {
+                    mouthArea.style.animation = '';
+                }
+            }
+
+            displayVisualContent(type) {
+                const mediaOutput = document.getElementById('mediaOutput');
+                
+                switch(type) {
+                    case 'weather':
+                        mediaOutput.innerHTML = `
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/7fedd701-6209-4a71-8242-52e7285b8290.png" alt="Weather forecast display showing sunny conditions with temperature of 72°F, blue sky with white clouds, and weekly forecast icons" 
+                                 style="width: 100%; height: 300px; object-fit: cover; border-radius: 10px;" />
+                        `;
+                        break;
+                    case 'youtube':
+                        mediaOutput.innerHTML = `
+                            <img src="https://placehold.co/600x300" alt="YouTube homepage interface showing trending videos, subscription feed, and red YouTube logo with play button" 
+                                 style="width: 100%; height: 300px; object-fit: cover; border-radius: 10px;" />
+                        `;
+                        break;
+                    default:
+                        mediaOutput.innerHTML = 'Visual content will appear here';
+                }
+            }
+
+            updateStatus(message) {
+                document.getElementById('statusText').textContent = message;
+            }
+
+            addToHistory(message) {
+                this.commandHistory.push(message);
+                const historyContainer = document.getElementById('commandHistory');
+                
+                const commandDiv = document.createElement('div');
+                commandDiv.className = 'command-item';
+                commandDiv.innerHTML = `<strong>${message.split(':')[0]}:</strong> ${message.split(':').slice(1).join(':')}`;
+                
+                historyContainer.appendChild(commandDiv);
+                historyContainer.scrollTop = historyContainer.scrollHeight;
+
+                // Keep only last 10 commands
+                if (this.commandHistory.length > 10) {
+                    this.commandHistory.shift();
+                    historyContainer.removeChild(historyContainer.firstChild);
+                }
+            }
+
+            clearHistory() {
+                this.commandHistory = [];
+                const historyContainer = document.getElementById('commandHistory');
+                historyContainer.innerHTML = `
+                    <div class="command-item">
+                        <strong>System:</strong> Command history cleared.
+                    </div>
+                `;
+                this.speak("Command history cleared.");
+            }
+        }
+
+        function executeQuickCommand(command) {
+            if (window.corvexAI) {
+                window.corvexAI.processCommand(command);
+            }
+        }
+
+        // Initialize CORVEX AI when page loads
+        window.addEventListener('load', () => {
+            window.corvexAI = new CorvexAI();
+        });
+
+        // Handle speech synthesis voices loading
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = () => {
+                // Voices are now loaded
+            };
+        }
+    </script>
+</body>
+</html>
+
